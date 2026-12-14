@@ -36,7 +36,7 @@ export default function ContactUs() {
 
     try {
       setLoading(true);
-      await api.post("/contact", { email, subject, message });
+      await api.post("/api/v1/contact", { email, subject, message });
       toast.success("Your message has been sent. We will get back to you soon!");
       setFormData({ email: user.email || "", subject: "", message: "" });
     } catch (err) {

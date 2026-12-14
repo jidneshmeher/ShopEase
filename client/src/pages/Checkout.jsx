@@ -60,9 +60,16 @@ export default function Checkout() {
       return false;
     }
 
-    const outOfStock = cartItems.some(item => item.product.stock === 0);
-    if (outOfStock) {
-      toast.error("Some items in your cart are out of stock. Please remove them before placing the order.");
+    if (cartItems.length === 0) {
+      toast.error("Your cart is empty.");
+      return false;
+    }
+
+    const unavailable = cartItems.some(({ product, quantity }) =>
+      !product || product.stock < quantity
+    );
+    if (unavailable) {
+      toast.error("Some cart quantities exceed available stock. Update your cart before placing the order.");
       return false;
     }
 
@@ -126,12 +133,6 @@ export default function Checkout() {
 
 
   const razorpayOrderData = {
-    orderItems: cartItems.map(({ product, quantity }) => ({
-      product: product._id,
-      productName: product.name,
-      quantity,
-      price: calculatePrice(product),
-    })),
     shippingAddress: {
       street: formData.street,
       city: formData.city,
@@ -139,9 +140,6 @@ export default function Checkout() {
       zipCode: formData.zip,
       country: formData.country,
     },
-    userId: user?._id || '',
-    totalPrice: total,
-    email: user?.email || '',
   };
 
   return (

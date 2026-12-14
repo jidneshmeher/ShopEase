@@ -12,14 +12,14 @@ export default function PaymentWithRazorpay({ orderData, onPaymentSuccess, onPay
     setLoading(true);
 
     try {
-      const data = await createRazorpayOrder(orderData);
+      const data = await createRazorpayOrder({ shippingAddress: orderData.shippingAddress });
       if (!data.success) {
         setLoading(false);
         onPaymentError('Failed to create order');
         return;
       }
 
-      const { razorpayOrderId, razorpayKeyId, amount, currency, orderId } = data.data;
+      const { razorpayOrderId, razorpayKeyId, amount, currency } = data.data;
 
       const options = {
         key: razorpayKeyId,
@@ -34,14 +34,10 @@ export default function PaymentWithRazorpay({ orderData, onPaymentSuccess, onPay
               razorpay_order_id: response.razorpay_order_id,
               razorpay_payment_id: response.razorpay_payment_id,
               razorpay_signature: response.razorpay_signature,
-              orderItems: orderData.orderItems,
-              shippingAddress: orderData.shippingAddress,
-              userId: orderData.userId,
-              email: orderData.email,
             });
 
             if (verifyRes.success) {
-              onPaymentSuccess(orderId);
+              onPaymentSuccess(verifyRes.data._id);
             } else {
               onPaymentError('Payment verification failed');
             }

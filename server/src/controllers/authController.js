@@ -8,6 +8,7 @@ import { sendEmail } from '../utils/sendEmail.js';
 
 const generateToken = (userId) => {
   return jwt.sign({ id: userId }, process.env.JWT_SECRET, {
+    // expiresIn: '10s',
     expiresIn: '7d',
   });
 };
@@ -20,6 +21,7 @@ const sendTokenResponse = (user, statusCode, res) => {
     secure: process.env.NODE_ENV === 'production',
     sameSite: process.env.NODE_ENV === 'production' ? 'None' : 'Lax',
     maxAge: 7 * 24 * 60 * 60 * 1000, 
+    // maxAge: 10 * 1000, 
   };
 
   res

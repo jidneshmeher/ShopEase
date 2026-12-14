@@ -22,7 +22,6 @@ export const fetchProducts = async ({
   return res.data;
 };
 
-
 export const fetchProductById = async (id) => {
   const res = await api.get(`/api/v1/products/${id}`);
   return res.data;

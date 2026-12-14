@@ -24,13 +24,16 @@ export const getCart = asyncHandler(async (req, res, next) => {
 export const addToCart = asyncHandler(async (req, res, next) => {
   const { productId, quantity } = req.body;
 
-  if (!productId || !quantity) {
-    return next(new CustomError('Product ID and quantity required', 400));
+  if (!productId || !Number.isInteger(quantity) || quantity < 1) {
+    return next(new CustomError('Product ID and a positive whole-number quantity are required', 400));
   }
 
   const product = await Product.findById(productId);
   if (!product) {
     return next(new CustomError('Product not found', 404));
+  }
+  if (quantity > product.stock) {
+    return next(new CustomError('Requested quantity exceeds available stock', 409));
   }
 
   let cart = await Cart.findOne({ user: req.user._id });
@@ -46,6 +49,9 @@ export const addToCart = asyncHandler(async (req, res, next) => {
     );
 
     if (itemIndex > -1) {
+      if (cart.items[itemIndex].quantity + quantity > product.stock) {
+        return next(new CustomError('Requested quantity exceeds available stock', 409));
+      }
       cart.items[itemIndex].quantity += quantity;
     } else {
       cart.items.push({ product: productId, quantity });
@@ -65,8 +71,8 @@ export const updateCartItem = asyncHandler(async (req, res, next) => {
   const { productId } = req.params;
   const { quantity } = req.body;
 
-  if (!quantity || quantity <= 0) {
-    return next(new CustomError('Quantity must be at least 1', 400));
+  if (!Number.isInteger(quantity) || quantity < 1) {
+    return next(new CustomError('Quantity must be a positive whole number', 400));
   }
 
   const cart = await Cart.findOne({ user: req.user._id });
@@ -80,6 +86,12 @@ export const updateCartItem = asyncHandler(async (req, res, next) => {
 
   if (itemIndex === -1) {
     return next(new CustomError('Product not found in cart', 404));
+  }
+
+  const product = await Product.findById(productId);
+  if (!product) return next(new CustomError('Product not found', 404));
+  if (quantity > product.stock) {
+    return next(new CustomError('Requested quantity exceeds available stock', 409));
   }
 
   cart.items[itemIndex].quantity = quantity;

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Dropdown from "./Dropdown";
 import DropdownCheckbox from "./DropdownCheckbox";
 import { IoFilter } from "react-icons/io5";
@@ -8,6 +8,10 @@ import { GrClose } from "react-icons/gr";
 export default function FilterBar({ total, brands = [], filters, onChange }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [tempFilters, setTempFilters] = useState(filters);
+
+  useEffect(() => {
+    setTempFilters(filters);
+  }, [filters]);
 
   const sortOptions = {
     "Alphabetically, A-Z": "title-ascending",
@@ -63,7 +67,10 @@ export default function FilterBar({ total, brands = [], filters, onChange }) {
       {/* Mobile Filter Button */}
       <div className="flex lg:hidden items-center justify-between py-3 ">
         <button
-          onClick={() => setSidebarOpen(true)}
+          onClick={() => {
+            setTempFilters(filters);
+            setSidebarOpen(true);
+          }}
           className=" flex items-center text-black px-4 py-2 rounded-md font-semibold gap-2 hover:bg-gray-200 "
         >
           <IoFilter/>

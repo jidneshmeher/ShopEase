@@ -8,51 +8,74 @@ import { orderConfirmationTemplate } from "../utils/emailTemplate.js";
 
 export const placeOrder = asyncHandler(async (req, res) => {
   const userId = req.user._id;
-  const { shippingAddress, email } = req.body;
+  const { shippingAddress } = req.body;
 
   const cart = await Cart.findOne({ user: userId }).populate("items.product");
   if (!cart || cart.items.length === 0) {
     throw new CustomError("Cart is empty", 400);
   }
 
-  const orderItems = cart.items.map(item => ({
-    product: item.product._id,
-    productName: item.product.name,
-    quantity: item.quantity,
-    price: item.product.price,
+  const unavailableItem = cart.items.find(({ product, quantity }) =>
+    !product || !Number.isInteger(quantity) || quantity < 1 || quantity > product.stock
+  );
+  if (unavailableItem) {
+    throw new CustomError('One or more cart items are unavailable or exceed current stock', 409);
+  }
+
+  const orderItems = cart.items.map(({ product, quantity }) => ({
+    product: product._id,
+    quantity,
+    price: Math.round(product.price * (1 - Math.min(Math.max(product.discount || 0, 0), 100) / 100) * 100) / 100,
   }));
 
-  const totalPrice = orderItems.reduce(
+  const subtotal = orderItems.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0
   );
+  const shippingCost = subtotal >= 15000 ? 0 : 150;
+  const totalPrice = subtotal + shippingCost;
 
-  const order = await Order.create({
-    user: userId,
-    orderItems,
-    shippingAddress,
-    totalPrice,
-    status: "processing",
-    paymentStatus: "pending",
-  });
+  // Decrement only when enough stock remains. MongoDB applies this atomically,
+  // so concurrent orders cannot both purchase the same final units.
+  const decremented = [];
+  for (const item of orderItems) {
+    const result = await Product.updateOne(
+      { _id: item.product, stock: { $gte: item.quantity } },
+      { $inc: { stock: -item.quantity } }
+    );
+    if (result.modifiedCount !== 1) {
+      await Promise.all(decremented.map(({ product, quantity }) =>
+        Product.updateOne({ _id: product }, { $inc: { stock: quantity } })
+      ));
+      throw new CustomError('One or more items are out of stock', 409);
+    }
+    decremented.push(item);
+  }
 
-  await Promise.all(
-    orderItems.map(async (item) => {
-      const product = await Product.findById(item.product);
-      if (product) {
-        product.stock = Math.max(product.stock - item.quantity, 0);
-        await product.save();
-      }
-    })
-  );
+  let order;
+  try {
+    order = await Order.create({
+      user: userId,
+      orderItems,
+      shippingAddress,
+      totalPrice,
+      status: "processing",
+      paymentStatus: "pending",
+    });
+  } catch (error) {
+    await Promise.all(decremented.map(({ product, quantity }) =>
+      Product.updateOne({ _id: product }, { $inc: { stock: quantity } })
+    ));
+    throw error;
+  }
 
   await Cart.findOneAndDelete({ user: userId });
 
-  if (email) {
+  if (req.user.email) {
     const emailHtml = orderConfirmationTemplate(order, shippingAddress, orderItems, totalPrice);
 
     await sendEmail({
-      to: email,
+      to: req.user.email,
       subject: "ShopEase Order Confirmation",
       html: emailHtml,
     });

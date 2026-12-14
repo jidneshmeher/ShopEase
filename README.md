@@ -115,7 +115,7 @@ Both `client/` and `server/` contain a `.env.sample` file. Copy it to `.env` and
 * **Server (`server/.env`)**
 
 ```env
-PORT=5000
+PORT=your_server_port
 MONGODB_URI=your_mongodb_connection_string
 NODE_ENV=development
 JWT_SECRET=your_jwt_secret
@@ -186,7 +186,7 @@ npm run dev
 
 **Jidnesh Meher**
 
-- GitHub: [github.com/jidnesh](https://github.com/jidneshmeher)  
+- GitHub: [github.com/jidneshmeher](https://github.com/jidneshmeher)  
 - LinkedIn: [linkedin.com/in/jidneshmeher](https://linkedin.com/in/jidneshmeher)  
 - Email: meherjidnesh89@gmail.com
 
