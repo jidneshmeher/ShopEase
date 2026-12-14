@@ -16,8 +16,6 @@ import Profile from './pages/Profile'
 import ProtectedRoute from "./components/ProtectedRoute";
 import GuestRoute from "./components/GuestRoute";
 import { useEffect } from "react";
-import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
 
 export default function AppRoutes() {
@@ -48,8 +46,6 @@ export default function AppRoutes() {
       <Route element={<GuestRoute />}>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/reset-password/:token" element={<ResetPassword />} />
       </Route>
 
       <Route path="*" element={<NotFound />} />

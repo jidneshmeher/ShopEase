@@ -7,7 +7,6 @@ import cartRoutes from './routes/cartRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
 import reviewRoutes from './routes/reviewRoutes.js';
 import paymentRoutes from './routes/paymentRoutes.js';
-import contactRoutes from './routes/contactRoutes.js';
 import cookieParser from 'cookie-parser';
 
 const app = express();
@@ -30,7 +29,6 @@ app.use('/api/v1/cart', cartRoutes);
 app.use('/api/v1/orders', orderRoutes);
 app.use('/api/v1/reviews', reviewRoutes);
 app.use('/api/v1/payments', paymentRoutes);
-app.use('/api/v1/contact', contactRoutes);
 
 app.get('/health', (req, res) => {
   res.status(200).send('Server is alive');

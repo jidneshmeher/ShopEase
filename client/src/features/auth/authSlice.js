@@ -1,6 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import * as authService from "./authService";
-import { logger } from "../../utils/logger";
 
 export const loginUser = createAsyncThunk(
   "auth/loginUser",
@@ -53,29 +52,6 @@ export const updateUser = createAsyncThunk(
       return await authService.updateUserProfile(userData);
     } catch (error) {
       return rejectWithValue(error.response.data.message);
-    }
-  }
-);
-
-export const forgotPasswordUser = createAsyncThunk(
-  "auth/forgotPasswordUser",
-  async (email, { rejectWithValue }) => {
-    try {
-      return await authService.forgotPassword(email);
-    } catch (error) {
-      return rejectWithValue(error.response?.data?.message || "Failed to send reset link");
-    }
-  }
-);
-
-export const resetPasswordUser = createAsyncThunk(
-  "auth/resetPasswordUser",
-  async ({ token, password }, { rejectWithValue }) => {
-    try {
-      return await authService.resetPassword(token, password);
-    } catch (error) {
-      logger.log(error)
-      return rejectWithValue(error.response?.data?.message || "Failed to reset password");
     }
   }
 );
@@ -166,31 +142,7 @@ const authSlice = createSlice({
         state.loading = false;
       })
 
-      .addCase(forgotPasswordUser.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(forgotPasswordUser.fulfilled, (state, action) => {
-        state.loading = false;
-      })
-      .addCase(forgotPasswordUser.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-      })
-
-      .addCase(resetPasswordUser.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(resetPasswordUser.fulfilled, (state, action) => {
-        state.loading = false;
-        state.user = action.payload;
-        state.isLoggedIn = true;
-      })
-      .addCase(resetPasswordUser.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-      });
+      ;
 
   },
 });

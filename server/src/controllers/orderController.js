@@ -3,8 +3,6 @@ import Cart from '../models/cartModel.js';
 import Product from '../models/productModel.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import CustomError from '../utils/CustomError.js';
-import { sendEmail } from '../utils/sendEmail.js';
-import { orderConfirmationTemplate } from "../utils/emailTemplate.js";
 
 export const placeOrder = asyncHandler(async (req, res) => {
   const userId = req.user._id;
@@ -70,16 +68,6 @@ export const placeOrder = asyncHandler(async (req, res) => {
   }
 
   await Cart.findOneAndDelete({ user: userId });
-
-  if (req.user.email) {
-    const emailHtml = orderConfirmationTemplate(order, shippingAddress, orderItems, totalPrice);
-
-    await sendEmail({
-      to: req.user.email,
-      subject: "ShopEase Order Confirmation",
-      html: emailHtml,
-    });
-  }
 
   res.status(201).json({
     success: true,

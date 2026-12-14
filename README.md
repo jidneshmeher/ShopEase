@@ -21,7 +21,6 @@ It provides a real shopping experience with product listings, filtering, cart, c
 * 🛒 **Cart & Checkout** – Add/remove items and proceed to checkout
 * 💳 **Payment Integration** – Razorpay integration for secure payments
 * 🔑 **Authentication** – Register/Login with role-based access
-* ✉️ **Email Notifications** – Order confirmations via Nodemailer
 * 📱 **Responsive Design** – Optimized for mobile, tablet, and desktop
 * ⚡ **Fast & Modern UI** – Built with React + Tailwind CSS
 
@@ -44,7 +43,6 @@ It provides a real shopping experience with product listings, filtering, cart, c
 * Node.js + Express.js
 * MongoDB
 * JWT Authentication
-* Nodemailer (emails)
 * Razorpay (payments)
 * Cloudinary (image uploads)
 * Multer (file handling)
@@ -124,11 +122,6 @@ CLOUDINARY_API_KEY=your_cloudinary_api_key
 CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 RAZORPAY_KEY_ID=your_razorpay_key_id
 RAZORPAY_KEY_SECRET=your_razorpay_key_secret
-SMTP_HOST=your_smtp_host
-SMTP_PORT=your_smtp_port
-SMTP_SECURE=true
-SMTP_USER=your_smtp_user
-SMTP_PASS=your_smtp_pass
 CLIENT_URL=your_client_url
 BACKEND_URL=your_backend_url
 ```

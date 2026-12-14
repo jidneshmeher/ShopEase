@@ -71,11 +71,6 @@ export default function Login() {
             />
           </div>
 
-          {/* Forgot Password Link */}
-          <Link to="/forgot-password" className="text-sm  text-[#2563eb] hover:underline dark:text-[#3b82f6]">
-            Forgot Password?
-          </Link>
-
           <button
             type="submit"
             disabled={false}

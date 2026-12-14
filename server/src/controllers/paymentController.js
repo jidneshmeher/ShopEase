@@ -5,8 +5,6 @@ import Cart from '../models/cartModel.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import CustomError from '../utils/CustomError.js';
 import Product from '../models/productModel.js';
-import { sendEmail } from '../utils/sendEmail.js';
-import { orderConfirmationTemplate } from '../utils/emailTemplate.js';
 
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID,
@@ -139,9 +137,6 @@ export const verifyPayment = asyncHandler(async (req, res) => {
     ));
     throw error;
   }
-
-  const emailHtml = orderConfirmationTemplate(order, order.shippingAddress, order.orderItems, order.totalPrice);
-  await sendEmail({ to: req.user.email, subject: 'ShopEase Order Confirmation', html: emailHtml });
 
   res.status(200).json({ success: true, message: 'Payment verified and order created', data: order });
 });
